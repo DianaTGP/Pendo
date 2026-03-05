@@ -12,36 +12,33 @@ export function useTasks() {
     const [loading, setLoading] = useState(true)
 
     // Cargar todas las tareas del usuario (propias + compartidas via RLS)
-    const fetchTasks = useCallback(async () => {
+    const fetchTasks = useCallback(async (isMounted = true) => {
         if (!userId) return
         setLoading(true)
-        const controller = new AbortController()
-        const timeoutId = setTimeout(() => controller.abort(), 12000)
         try {
             const { data, error } = await supabase
                 .from('tasks')
                 .select('*')
-                .abortSignal(controller.signal)
                 .order('created_at', { ascending: false })
-
-            clearTimeout(timeoutId)
 
             if (error) {
                 console.error('Error cargando tareas:', error)
-            } else {
+            } else if (isMounted) {
                 setTasks(data || [])
             }
         } catch (error) {
             console.error('Excepción cargando tareas:', error)
         } finally {
-            setLoading(false)
+            if (isMounted) setLoading(false)
         }
     }, [userId])
 
     // Configurar Realtime para cambios instantáneos sin recargar
     useEffect(() => {
+        let isMounted = true
         if (!userId) return
-        fetchTasks()
+
+        fetchTasks(isMounted)
 
         // Suscripción a cambios en la tabla tasks para este usuario
         const channel = supabase
@@ -69,6 +66,7 @@ export function useTasks() {
             .subscribe()
 
         return () => {
+            isMounted = false
             supabase.removeChannel(channel)
         }
     }, [userId, fetchTasks])

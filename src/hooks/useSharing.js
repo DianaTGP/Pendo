@@ -11,23 +11,21 @@ export function useSharing() {
     const [sharedLists, setSharedLists] = useState([])
 
     // Cargar listas compartidas (como propietario o miembro)
-    const fetchSharedLists = useCallback(async () => {
+    const fetchSharedLists = useCallback(async (isMounted = true) => {
         if (!userId) return
-        const controller = new AbortController()
-        const timeoutId = setTimeout(() => controller.abort(), 12000)
         try {
             const { data } = await supabase
                 .from('shared_lists')
                 .select('*')
                 .or(`owner_id.eq.${userId},member_id.eq.${userId}`)
-                .abortSignal(controller.signal)
-            setSharedLists(data || [])
+            if (isMounted) setSharedLists(data || [])
         } catch (e) { console.error(e) }
-        finally { clearTimeout(timeoutId) }
     }, [userId])
 
     useEffect(() => {
-        fetchSharedLists()
+        let isMounted = true
+        fetchSharedLists(isMounted)
+        return () => { isMounted = false }
     }, [fetchSharedLists])
 
     /**

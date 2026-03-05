@@ -12,23 +12,31 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
+        let isMounted = true
+
         // Obtener sesión inicial al montar
         supabase.auth.getSession()
             .then(({ data: { session } }) => {
-                setSession(session)
-                setUser(session?.user ?? null)
-                setLoading(false)
+                if (isMounted) {
+                    setSession(session)
+                    setUser(session?.user ?? null)
+                    setLoading(false)
+                }
             })
             .catch((error) => {
                 console.error('Error fetching session:', error)
-                setSession(null)
-                setUser(null)
-                setLoading(false)
+                if (isMounted) {
+                    setSession(null)
+                    setUser(null)
+                    setLoading(false)
+                }
             })
 
         // Escuchar cambios de autenticación (login, logout, refresh)
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             async (_event, session) => {
+                if (!isMounted) return
+
                 setSession(session)
                 setUser(session?.user ?? null)
                 setLoading(false)
@@ -40,7 +48,10 @@ export function AuthProvider({ children }) {
             }
         )
 
-        return () => subscription.unsubscribe()
+        return () => {
+            isMounted = false
+            subscription.unsubscribe()
+        }
     }, [])
 
     // Inicializar user_stats y user_preferences con valores por defecto

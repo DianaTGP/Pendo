@@ -31,37 +31,34 @@ export function useStats() {
     const [loading, setLoading] = useState(true)
 
     // Cargar stats del usuario
-    const fetchStats = useCallback(async () => {
+    const fetchStats = useCallback(async (isMounted = true) => {
         if (!userId) return
         setLoading(true)
-        const controller = new AbortController()
-        const timeoutId = setTimeout(() => controller.abort(), 12000)
         try {
             const { data, error } = await supabase
                 .from('user_stats')
                 .select('*')
                 .eq('user_id', userId)
-                .abortSignal(controller.signal)
                 .single()
-
-            clearTimeout(timeoutId)
 
             if (error) {
                 console.error('Error cargando stats de usuario:', error)
-                setStats(null)
+                if (isMounted) setStats(null)
             } else {
-                setStats(data)
+                if (isMounted) setStats(data)
             }
         } catch (error) {
             console.error('Excepción cargando stats:', error)
-            setStats(null)
+            if (isMounted) setStats(null)
         } finally {
-            setLoading(false)
+            if (isMounted) setLoading(false)
         }
     }, [userId])
 
     useEffect(() => {
-        fetchStats()
+        let isMounted = true
+        fetchStats(isMounted)
+        return () => { isMounted = false }
     }, [fetchStats])
 
     /**
