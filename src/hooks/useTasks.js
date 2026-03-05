@@ -7,18 +7,24 @@ import toast from 'react-hot-toast'
 
 export function useTasks() {
     const { user } = useAuth()
+    const userId = user?.id
     const [tasks, setTasks] = useState([])
     const [loading, setLoading] = useState(true)
 
     // Cargar todas las tareas del usuario (propias + compartidas via RLS)
     const fetchTasks = useCallback(async () => {
-        if (!user) return
+        if (!userId) return
         setLoading(true)
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 12000)
         try {
             const { data, error } = await supabase
                 .from('tasks')
                 .select('*')
+                .abortSignal(controller.signal)
                 .order('created_at', { ascending: false })
+
+            clearTimeout(timeoutId)
 
             if (error) {
                 console.error('Error cargando tareas:', error)
@@ -30,23 +36,23 @@ export function useTasks() {
         } finally {
             setLoading(false)
         }
-    }, [user])
+    }, [userId])
 
     // Configurar Realtime para cambios instantáneos sin recargar
     useEffect(() => {
-        if (!user) return
+        if (!userId) return
         fetchTasks()
 
         // Suscripción a cambios en la tabla tasks para este usuario
         const channel = supabase
-            .channel(`tasks-${user.id}`)
+            .channel(`tasks-${userId}`)
             .on(
                 'postgres_changes',
                 {
                     event: '*',           // INSERT, UPDATE, DELETE
                     schema: 'public',
                     table: 'tasks',
-                    filter: `user_id=eq.${user.id}`,
+                    filter: `user_id=eq.${userId}`,
                 },
                 (payload) => {
                     if (payload.eventType === 'INSERT') {
@@ -62,15 +68,17 @@ export function useTasks() {
             )
             .subscribe()
 
-        return () => supabase.removeChannel(channel)
-    }, [user, fetchTasks])
+        return () => {
+            supabase.removeChannel(channel)
+        }
+    }, [userId, fetchTasks])
 
     // Crear nueva tarea
     async function createTask(taskData) {
         const { data, error } = await supabase.from('tasks').insert([
             {
                 ...taskData,
-                user_id: user.id,
+                user_id: userId,
                 completed: false,
             },
         ]).select().single()

@@ -7,17 +7,24 @@ import toast from 'react-hot-toast'
 
 export function useSharing() {
     const { user } = useAuth()
+    const userId = user?.id
     const [sharedLists, setSharedLists] = useState([])
 
     // Cargar listas compartidas (como propietario o miembro)
     const fetchSharedLists = useCallback(async () => {
-        if (!user) return
-        const { data } = await supabase
-            .from('shared_lists')
-            .select('*')
-            .or(`owner_id.eq.${user.id},member_id.eq.${user.id}`)
-        setSharedLists(data || [])
-    }, [user])
+        if (!userId) return
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 12000)
+        try {
+            const { data } = await supabase
+                .from('shared_lists')
+                .select('*')
+                .or(`owner_id.eq.${userId},member_id.eq.${userId}`)
+                .abortSignal(controller.signal)
+            setSharedLists(data || [])
+        } catch (e) { console.error(e) }
+        finally { clearTimeout(timeoutId) }
+    }, [userId])
 
     useEffect(() => {
         fetchSharedLists()
@@ -47,14 +54,14 @@ export function useSharing() {
 
         const memberId = profile.user_id
 
-        if (memberId === user.id) {
+        if (memberId === userId) {
             toast.error('No puedes compartir contigo mismo')
             return
         }
 
         // Crear relación en shared_lists
         const { error } = await supabase.from('shared_lists').insert([
-            { owner_id: user.id, member_id: memberId, category },
+            { owner_id: userId, member_id: memberId, category },
         ])
 
         if (error) {
@@ -66,7 +73,7 @@ export function useSharing() {
         const { data: tareasCategoria } = await supabase
             .from('tasks')
             .select('id, shared_with')
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .eq('category', category)
 
         for (const tarea of tareasCategoria || []) {
@@ -97,7 +104,7 @@ export function useSharing() {
         const { data: tareas } = await supabase
             .from('tasks')
             .select('id, shared_with')
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .eq('category', category)
 
         for (const tarea of tareas || []) {

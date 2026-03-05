@@ -26,19 +26,25 @@ export const BADGES = [
 
 export function useStats() {
     const { user } = useAuth()
+    const userId = user?.id
     const [stats, setStats] = useState(null)
     const [loading, setLoading] = useState(true)
 
     // Cargar stats del usuario
     const fetchStats = useCallback(async () => {
-        if (!user) return
+        if (!userId) return
         setLoading(true)
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 12000)
         try {
             const { data, error } = await supabase
                 .from('user_stats')
                 .select('*')
-                .eq('user_id', user.id)
+                .eq('user_id', userId)
+                .abortSignal(controller.signal)
                 .single()
+
+            clearTimeout(timeoutId)
 
             if (error) {
                 console.error('Error cargando stats de usuario:', error)
@@ -52,7 +58,7 @@ export function useStats() {
         } finally {
             setLoading(false)
         }
-    }, [user])
+    }, [userId])
 
     useEffect(() => {
         fetchStats()
@@ -109,7 +115,7 @@ export function useStats() {
         const nuevosBadges = await checkBadges(badgesActuales, { ...stats, ...updatedStats }, task)
 
         await supabase.from('user_stats').upsert(
-            { user_id: user.id, ...updatedStats, badges: nuevosBadges },
+            { user_id: userId, ...updatedStats, badges: nuevosBadges },
             { onConflict: 'user_id' }
         )
 
@@ -147,7 +153,7 @@ export function useStats() {
         const { count } = await supabase
             .from('tasks')
             .select('id', { count: 'exact', head: true })
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .eq('completed', true)
             .gte('updated_at', `${hoy}T00:00:00Z`)
 
@@ -157,7 +163,7 @@ export function useStats() {
         const { count: altaCount } = await supabase
             .from('tasks')
             .select('id', { count: 'exact', head: true })
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .eq('priority', 'alta')
             .eq('completed', true)
 
@@ -176,7 +182,7 @@ export function useStats() {
 
         const nuevos = [...badgesActuales, 'colaborador']
         await supabase.from('user_stats').upsert(
-            { user_id: user.id, badges: nuevos },
+            { user_id: userId, badges: nuevos },
             { onConflict: 'user_id' }
         )
         setStats((prev) => ({ ...prev, badges: nuevos }))
