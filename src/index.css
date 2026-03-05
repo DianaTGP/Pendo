@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Variables CSS para acentos ─── */
+:root {
+  --accent: #7C3AED;
+  --accent-light: #8B5CF6;
+}
+[data-accent="violet"] { --accent: #7C3AED; --accent-light: #8B5CF6; }
+[data-accent="cyan"]   { --accent: #06B6D4; --accent-light: #22D3EE; }
+[data-accent="orange"] { --accent: #F97316; --accent-light: #FB923C; }
+[data-accent="rose"]   { --accent: #EC4899; --accent-light: #F472B6; }
+
+/* ─── Base global ─── */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  @apply bg-[#F8FAFC] text-[#0F172A] antialiased;
+  @apply dark:bg-[#0F172A] dark:text-[#F1F5F9];
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* ─── Scrollbar personalizada ─── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply rounded-full;
+  background: var(--accent);
+  opacity: 0.4;
+}
+::-webkit-scrollbar-thumb:hover {
+  opacity: 0.7;
+}
+
+/* ─── Acento dinámico ─── */
+.btn-accent {
+  background-color: var(--accent);
+  color: white;
+  @apply font-semibold rounded-xl px-4 py-2 transition-all duration-200;
+  @apply hover:opacity-90 active:scale-95;
+  min-height: 44px;
+  min-width: 44px;
+}
+.btn-accent:hover {
+  filter: brightness(1.1);
+}
+
+.btn-ghost {
+  @apply font-medium rounded-xl px-4 py-2 transition-all duration-200;
+  @apply text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800;
+  min-height: 44px;
+}
+
+.border-accent {
+  border-color: var(--accent) !important;
+}
+
+.text-accent {
+  color: var(--accent) !important;
+}
+
+.bg-accent {
+  background-color: var(--accent) !important;
+}
+
+.ring-accent {
+  --tw-ring-color: var(--accent) !important;
+}
+
+/* ─── Tarjeta base ─── */
+.card {
+  @apply rounded-2xl border transition-all duration-200;
+  @apply bg-white dark:bg-[#1E293B];
+  @apply border-slate-200 dark:border-slate-700;
+}
+
+/* ─── Inputs ─── */
+.input-base {
+  @apply w-full rounded-xl border px-4 py-2.5 text-sm outline-none transition-all duration-200;
+  @apply bg-slate-50 dark:bg-slate-800;
+  @apply border-slate-200 dark:border-slate-700;
+  @apply text-slate-900 dark:text-slate-100;
+  @apply placeholder-slate-400 dark:placeholder-slate-500;
+  @apply focus:ring-2;
+  min-height: 44px;
+}
+.input-base:focus {
+  border-color: var(--accent);
+  --tw-ring-color: var(--accent);
+  --tw-ring-opacity: 0.2;
+}
+
+/* ─── Badge de prioridad ─── */
+.priority-border-high   { border-left: 3px solid #EF4444 !important; }
+.priority-border-medium { border-left: 3px solid #F59E0B !important; }
+.priority-border-low    { border-left: 3px solid #10B981 !important; }
+
+/* ─── Animación tachado completado ─── */
+.task-completed {
+  @apply opacity-60;
+  text-decoration: line-through;
+  text-decoration-color: #94A3B8;
+}
+
+/* ─── Badge XP bar ─── */
+.xp-bar {
+  height: 4px;
+  @apply rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden;
+}
+.xp-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--accent);
+  transition: width 0.5s ease;
+}
+
+/* ─── Fade in de página ─── */
+.page-enter {
+  animation: pageEnter 0.25s ease-out;
+}
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Mobile bottom nav ─── */
+.bottom-nav {
+  @apply fixed bottom-0 left-0 right-0 z-50;
+  @apply bg-white dark:bg-[#1E293B];
+  @apply border-t border-slate-200 dark:border-slate-700;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ─── Sidebar desktop ─── */
+.sidebar {
+  @apply fixed left-0 top-0 h-full w-64 z-40 flex flex-col;
+  @apply bg-white dark:bg-[#1E293B];
+  @apply border-r border-slate-200 dark:border-slate-700;
+}
+
+/* ─── Toast override ─── */
+.react-hot-toast {
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* ─── Responsive utils ─── */
+@media (max-width: 768px) {
+  .sidebar { display: none !important; }
+  .main-with-sidebar { padding-left: 0 !important; }
+}
+@media (min-width: 1024px) {
+  .bottom-nav { display: none !important; }
+  .main-with-sidebar { padding-left: 16rem; }
+}

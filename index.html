@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/pendo-icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Pendo — Gestión de tareas minimalista y moderna con analytics avanzados" />
+    <title>Pendo — Gestión de Tareas</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      // Aplicar tema sin parpadeo al cargar (antes de React)
+      (function() {
+        try {
+          const prefs = localStorage.getItem('pendo_preferences');
+          if (prefs) {
+            const { theme, accent } = JSON.parse(prefs);
+            if (theme === 'light') {
+              document.documentElement.classList.remove('dark');
+            } else {
+              document.documentElement.classList.add('dark');
+            }
+            if (accent) {
+              document.documentElement.setAttribute('data-accent', accent);
+            }
+          }
+        } catch(e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
