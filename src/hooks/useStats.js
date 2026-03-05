@@ -32,13 +32,26 @@ export function useStats() {
     // Cargar stats del usuario
     const fetchStats = useCallback(async () => {
         if (!user) return
-        const { data } = await supabase
-            .from('user_stats')
-            .select('*')
-            .eq('user_id', user.id)
-            .single()
-        setStats(data)
-        setLoading(false)
+        setLoading(true)
+        try {
+            const { data, error } = await supabase
+                .from('user_stats')
+                .select('*')
+                .eq('user_id', user.id)
+                .single()
+
+            if (error) {
+                console.error('Error cargando stats de usuario:', error)
+                setStats(null)
+            } else {
+                setStats(data)
+            }
+        } catch (error) {
+            console.error('Excepción cargando stats:', error)
+            setStats(null)
+        } finally {
+            setLoading(false)
+        }
     }, [user])
 
     useEffect(() => {

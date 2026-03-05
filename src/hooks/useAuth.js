@@ -13,11 +13,18 @@ export function AuthProvider({ children }) {
 
     useEffect(() => {
         // Obtener sesión inicial al montar
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setSession(session)
-            setUser(session?.user ?? null)
-            setLoading(false)
-        })
+        supabase.auth.getSession()
+            .then(({ data: { session } }) => {
+                setSession(session)
+                setUser(session?.user ?? null)
+                setLoading(false)
+            })
+            .catch((error) => {
+                console.error('Error fetching session:', error)
+                setSession(null)
+                setUser(null)
+                setLoading(false)
+            })
 
         // Escuchar cambios de autenticación (login, logout, refresh)
         const { data: { subscription } } = supabase.auth.onAuthStateChange(

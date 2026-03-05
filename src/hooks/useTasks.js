@@ -14,17 +14,22 @@ export function useTasks() {
     const fetchTasks = useCallback(async () => {
         if (!user) return
         setLoading(true)
-        const { data, error } = await supabase
-            .from('tasks')
-            .select('*')
-            .order('created_at', { ascending: false })
+        try {
+            const { data, error } = await supabase
+                .from('tasks')
+                .select('*')
+                .order('created_at', { ascending: false })
 
-        if (error) {
-            console.error('Error cargando tareas:', error)
-        } else {
-            setTasks(data || [])
+            if (error) {
+                console.error('Error cargando tareas:', error)
+            } else {
+                setTasks(data || [])
+            }
+        } catch (error) {
+            console.error('Excepción cargando tareas:', error)
+        } finally {
+            setLoading(false)
         }
-        setLoading(false)
     }, [user])
 
     // Configurar Realtime para cambios instantáneos sin recargar
